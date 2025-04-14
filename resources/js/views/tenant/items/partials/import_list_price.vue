@@ -4,7 +4,21 @@
             <div class="form-body">
                 <div class="row">
                     <div class="col-md-12">
-                        <a href="/formats/item_price_lists.xlsx" target="_new">Descargar formato</a>
+                        <div class="col-md-6">
+                            <a href="/formats/item_price_lists.xlsx" target="_new">Descargar formato</a>
+                        </div>
+                        <div class="col-md-8">
+                            <el-checkbox
+                            class="mt-1 mb-1 font-weight-bold"
+                            v-model="form.update_list_price"
+                            >
+                                Actualizar listado de precio
+                            </el-checkbox>
+                            <div class="col-md-12" v-if="form.update_list_price">
+                                <a href="/formats/update_item_price_lists.xlsx" target="_new">Descargar formato de actualización</a>
+                            </div>
+                        </div>
+
                     </div>
                     <div class="col-md-12 mt-4">
                         <div class="form-group text-center" :class="{'has-danger': errors.file}">
@@ -17,6 +31,7 @@
                                     :multiple="false"
                                     :on-error="errorUpload"
                                     :limit="1"
+                                    :data="form"
                                     :on-success="successUpload">
                                 <el-button slot="trigger" type="primary">Seleccione un archivo (xlsx)</el-button>
                             </el-upload>
@@ -55,7 +70,7 @@
             initForm() {
                 this.errors = {}
                 this.form = {
-                    file: null,
+                    update_list_price: false,
                 }
             },
             create() {
@@ -63,6 +78,9 @@
             },
             async submit() {
                 this.loading_submit = true
+                this.form = {  
+                    update_list_price: this.update_list_price
+                }
                 await this.$refs.upload.submit()
                 this.loading_submit = false
             },

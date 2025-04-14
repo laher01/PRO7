@@ -58,7 +58,9 @@
         {
             if ($request->hasFile('file')) {
                 try {
+                    $update_list_price =  filter_var($request->update_list_price, FILTER_VALIDATE_BOOL);
                     $import = new ItemListPriceImport();
+                    $import->setUpdateListPrice($update_list_price);
                     $import->import($request->file('file'), null, Excel::XLSX);
                     $data = $import->getData();
                     return [
