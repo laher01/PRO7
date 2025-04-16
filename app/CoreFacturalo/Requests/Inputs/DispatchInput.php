@@ -107,6 +107,9 @@ class DispatchInput
             'secondary_drivers' => self::secondary_drivers($inputs),
             'payer' => self::payer($inputs),
             'has_transport_driver_01' => Functions::valueKeyInArray($inputs, 'has_transport_driver_01'),
+            'is_transport_m1l' => Functions::valueKeyInArray($inputs, 'is_transport_m1l'),
+            'license_plate_m1l' => Functions::valueKeyInArray($inputs, 'license_plate_m1l'),
+            'reference_documents' => $inputs['reference_documents'],
         ];
 
         if (isset($inputs['data_affected_document'])) {
