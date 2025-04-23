@@ -220,7 +220,9 @@ class DispatchInput
 
     private static function driver($inputs)
     {
-        if ((($inputs['document_type_id'] === '09') && ($inputs['transport_mode_type_id'] === '02'||$inputs['has_transport_driver_01']===true)) || $inputs['document_type_id'] === '31') {
+        $has_transport_driver = isset($inputs['has_transport_driver_01']) ? $inputs['has_transport_driver_01'] : false;
+        
+        if ((($inputs['document_type_id'] === '09') && ($inputs['transport_mode_type_id'] === '02'||$has_transport_driver===true)) || $inputs['document_type_id'] === '31') {
             if (array_key_exists('driver', $inputs) && isset($inputs['driver'])) {
                 $driver = $inputs['driver'];
                 $identity_document_type_id = $driver['identity_document_type_id'];
@@ -244,7 +246,9 @@ class DispatchInput
 
     private static function transport($inputs)
     {
-        if ((($inputs['document_type_id'] === '09') && ($inputs['transport_mode_type_id'] === '02'||$inputs['has_transport_driver_01']===true)) || $inputs['document_type_id'] === '31') {
+        $has_transport_driver = isset($inputs['has_transport_driver_01']) ? $inputs['has_transport_driver_01'] : false;
+
+        if ((($inputs['document_type_id'] === '09') && ($inputs['transport_mode_type_id'] === '02'||$has_transport_driver===true)) || $inputs['document_type_id'] === '31') {
             if (array_key_exists('transport', $inputs) && isset($inputs['transport'])) {
                 $transport = $inputs['transport'];
                 $plate_number = $transport['plate_number'];
