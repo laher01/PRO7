@@ -817,7 +817,17 @@ export default {
 
         },
         clickAddPayment() {
-            this.showDialogMultiplePayment = true
+            
+            this.payments = [];
+    
+            this.showDialogMultiplePayment = true;
+    
+            this.$nextTick(() => {
+                if (this.$refs.componentMultiplePaymentGarage) {
+                    this.$refs.componentMultiplePaymentGarage.$data.form.payment = this.form.total;
+                    this.$refs.componentMultiplePaymentGarage.clickAddPayment(this.form.total);
+                }
+            });
         },
         reloadDataCardBrands(card_brand_id) {
             this.$http.get(`/${this.resource}/table/card_brands`).then((response) => {
