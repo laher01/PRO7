@@ -35,6 +35,7 @@
                                 placeholder="Escriba el nombre o número de documento del cliente"
                                 popper-class="el-select-customers"
                                 remote
+                                @change="changeCustomer"
                             >
                                 <el-option
                                     v-for="option in customers"
@@ -2624,12 +2625,18 @@ export default {
             let customer = _.find(this.customers, {
                 id: this.form.customer_id
             });
-            this.customer_addresses = customer.addresses;
-            if (customer.address) {
-                this.customer_addresses.unshift({
-                    id: null,
-                    address: customer.address
-                });
+
+            if (customer) {
+                // Asignar el teléfono del cliente al campo cellphone del formulario
+                this.form.cellphone = customer.telephone || '';
+        
+                this.customer_addresses = customer.addresses;
+                if (customer.address) {
+                    this.customer_addresses.unshift({
+                        id: null,
+                        address: customer.address
+                    });
+                }
             }
 
             /*if(this.customer_addresses.length > 0) {
