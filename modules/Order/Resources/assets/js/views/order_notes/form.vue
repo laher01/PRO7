@@ -1404,8 +1404,7 @@ export default {
             this.form.prepayments.splice(index, 1);
         },
         clickAddPayment() {
-            let payment =
-                this.form.prepayments.length == 0 ? this.form.total : 0;
+            let payment = this.form.total && this.form.total > 0 ? this.form.total : 0;
             const payment_method_type_id = "10";
 
             this.form.prepayments.push({
@@ -1562,6 +1561,12 @@ export default {
             this.form.total_taxes = _.round(total_igv, 2);
             this.form.subtotal = _.round(total, 2);
             this.form.total = _.round(total, 2);
+
+            if (this.form.prepayments.length > 0) {
+                this.form.prepayments.forEach(payment => {
+                    payment.payment = this.form.total / this.form.prepayments.length;
+                });
+            }
 
             // Activar tabla de pagos si hay productos
             this.showPayments = this.form.items.length > 0;
