@@ -117,10 +117,14 @@ class PersonController extends Controller
         $person->fill($data);
 
         $location_id = $request->input('location_id');
-        if(is_array($location_id) && count($location_id) === 3) {
+        if($request->input('country_id') === 'PE' && is_array($location_id) && count($location_id) === 3) {
             $person->district_id = $location_id[2];
             $person->province_id = $location_id[1];
             $person->department_id = $location_id[0];
+        } else {
+            $person->district_id = null;
+            $person->province_id = null;
+            $person->department_id = null;
         }
 
         if($request->password && $request->email ){
@@ -132,6 +136,20 @@ class PersonController extends Controller
         $person->addresses()->delete();
         $addresses = $request->input('addresses');
         foreach ($addresses as $row) {
+            if (isset($row['country_id']) && $row['country_id'] === 'PE' &&
+                isset($row['location_id']) && is_array($row['location_id']) && count($row['location_id']) === 3) {
+                $row['district_id'] = $row['location_id'][2];
+                $row['province_id'] = $row['location_id'][1]; 
+                $row['department_id'] = $row['location_id'][0];
+            } else {
+                $row['district_id'] = null;
+                $row['province_id'] = null;
+                $row['department_id'] = null;
+
+            if (!isset($row['location_id']) || !is_array($row['location_id']) || count($row['location_id']) !== 3) {
+                $row['location_id'] = [];
+            }
+        }
             $person->addresses()->updateOrCreate(['id' => $row['id']], $row);
         }
 
