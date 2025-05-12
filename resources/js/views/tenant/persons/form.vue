@@ -1097,7 +1097,7 @@ export default {
                } 
             }
 
-            if (this.form.address && this.form.country_id === 'PE' && (this.form.location_id.length !== 3)) {
+            if (this.form.country_id === 'PE' && (!this.form.location_id || this.form.location_id.length !== 3)) {
                 return this.$message.error('Falta registrar el ubigeo principal');
             }
 
@@ -1116,7 +1116,10 @@ export default {
             }
 
             if (hasErrorInAdditionalAddresses) {
-                return this.$message.error(`Falta registrar el ubigeo en la dirección secundaria #${addressWithError}`);
+                const mensaje = addressWithError - 1 === 0 
+                    ? `Falta registrar el ubigeo en la Dirección principal` 
+                    : `Falta registrar el ubigeo en la Dirección secundaria #${addressWithError - 1}`;
+                return this.$message.error(mensaje);
             }
 
             // if(this.form.location_id.length===3 && this.form.identity_document_type_id === '6'){
