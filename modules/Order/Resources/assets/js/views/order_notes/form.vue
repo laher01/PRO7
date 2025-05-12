@@ -1188,6 +1188,8 @@ export default {
                 this.payment_method_types = response.data.payment_method_types;
                 this.payment_destinations = response.data.payment_destinations;
 
+                this.$nextTick(() => this.updateEmptyPaymentDestinations());
+
                 this.changeEstablishment();
                 this.changeDateOfIssue();
                 this.changeCurrencyType();
@@ -1675,6 +1677,16 @@ export default {
                 number: null,
                 identity_document_type_id: null
             };
+        },
+        updateEmptyPaymentDestinations() {
+            if (this.payment_destinations && this.payment_destinations.length > 0) {
+                const defaultDestinationId = this.payment_destinations[0].id;
+                this.form.prepayments.forEach(payment => {
+                    if (!payment.payment_destination_id) {
+                        payment.payment_destination_id = defaultDestinationId;
+                    }
+                });
+            }
         }
     },
     computed: {
