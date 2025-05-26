@@ -100,20 +100,21 @@
 <table class="full-width border-box mt-10 mb-10">
     <thead>
     <tr>
-        <th class="border-bottom text-left text-white" colspan="2">TRANSPORTE</th>
+        <th class="border-bottom text-left" colspan="2">TRANSPORTE</th>
     </tr>
     </thead>
     <tbody>
     @if($document->is_transport_m1l)
     <tr>
-        <td colspan="2">Indicador de traslado en vehículos de categoría M1 o L: SI</td>
-    </tr>
-    <tr>
+        @if($document->is_transport_m1l)
+            <td>Indicador de traslado en vehículos de categoría M1 o L: SI</td>
+        @endif
         @if($document->license_plate_m1l)
-            <td colspan="2">Placa de vehículo: {{ $document->license_plate_m1l}}</td>
+            <td>Placa de vehículo: {{ $document->license_plate_m1l}}</td>
         @endif
     </tr>
-    @elseif($document->transport_mode_type_id === '01')
+    @endif
+    @if($document->transport_mode_type_id === '01' && !$document->is_transport_m1l)
         @php
             $document_type_dispatcher = App\Models\Tenant\Catalogs\IdentityDocumentType::findOrFail($document->dispatcher->identity_document_type_id);
         @endphp
@@ -122,66 +123,84 @@
             <td>{{ $document_type_dispatcher->description }}: {{ $document->dispatcher->number }}</td>
         </tr>
     @else
-        <!-- Vehículo Principal -->
+        @if(!$document->is_transport_m1l)
         <tr>
-            <td colspan="2">Vehículo Principal:</td>
-        </tr>
-        @if($document->transport_data)
-        <tr>
-            <td>Número de placa del vehículo Principal: {{ $document->transport_data['plate_number'] ?? '' }}</td>
-            <td>Modelo: {{ $document->transport_data['model'] ?? '' }}</td>
-        </tr>
-        <tr>
-            <td>Marca: {{ $document->transport_data['brand'] ?? '' }}</td>
-            <td>Certificado de Habilitación Vehicular: {{ $document->transport_data['tuc'] ?? '' }}</td>
-        </tr>
-        @endif
-
-        <!-- Vehículos Secundarios -->
-        @if($document->secondary_transports && count($document->secondary_transports) > 0)
-        @foreach($document->secondary_transports as $index => $row)
-        <tr>
-            <td colspan="2">Vehículo Secundario {{ $index + 1 }}:</td>
+            @if($document->transport_data)
+                <td>Número de placa del vehículo Principal: {{ $document->transport_data['plate_number'] }}</td>
+            @endif
+            @if(isset($document->transport_data['tuc']) && $document->transport_data['tuc'])
+                <td>Certificado de habilitación vehicular: {{ $document->transport_data['tuc'] }}</td>
+            @endif
         </tr>
         <tr>
-            <td>Nº de placa: {{ $row["plate_number"] ?? '' }}</td>
-            <td>Modelo: {{ $row["model"] ?? '' }}</td>
+            @if($document->driver->number)
+                <td>Conductor Principal: {{$document->driver->name}}</td>
+            @endif
+            @if($document->driver->number)
+                <td>Documento de conductor: {{ $document->driver->number }}</td>
+            @endif
         </tr>
         <tr>
-            <td>Marca: {{ $row["brand"] ?? '' }}</td>
-            <td>Certificado de Habilitación Vehicular: {{ $row['tuc'] ?? '' }}</td>
+            @if($document->secondary_license_plates)
+                @if($document->secondary_license_plates->semitrailer)
+                    <td>Número de placa semirremolque: {{ $document->secondary_license_plates->semitrailer }}</td>
+                @endif
+            @endif
+            @if($document->driver->license)
+                <td>Licencia del conductor: {{ $document->driver->license }}</td>
+            @endif
         </tr>
-        @endforeach
-        @endif
-        <tr>
-            <td colspan="2" style="padding-top: 10px; padding-bottom: 10px;"></td>
-        </tr>
-        <!-- Conductor Principal -->
-        @if($document->driver)
-        <tr>
-            <td colspan="2">Conductor Principal:</td>
-        </tr>
-        <tr>
-            <td>DNI {{ $document->driver->number ?? '' }} - {{ $document->driver->name ?? '' }}</td>
-            <td>Nº de licencia de conducir: {{ $document->driver->license ?? '' }}</td>
-        </tr>
-        @endif
-        
-        <!-- Conductores Secundarios -->
-        @if($document->secondary_drivers && count($document->secondary_drivers) > 0)
-        @foreach($document->secondary_drivers as $index => $row)
-        <tr>
-            <td colspan="2">Conductor Secundario {{ $index + 1 }}:</td>
-        </tr>
-        <tr>
-            <td>DNI {{ $row['number'] ?? '' }} - {{ $row['name'] ?? '' }}</td>
-            <td>Nº de licencia de conducir: {{ $row['license'] ?? '' }}</td>
-        </tr>
-        @endforeach
         @endif
     @endif
     </tbody>
 </table>
+
+@if($document->secondary_transports && !$document->is_transport_m1l)
+    <table class="full-width border-box mt-10 mb-10">
+        <thead>
+        <tr>
+            <th class="border-bottom text-left" colspan="2">Vehículos Secundarios</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach($document->secondary_transports as $row)
+        <tr>
+            @if($row["plate_number"])
+                <td>Número de placa del vehículo: {{ $row["plate_number"] }}</td>
+            @endif
+            @if($row['tuc'])
+                <td>Certificado de habilitación vehicular: {{ $row['tuc'] }}</td>
+            @endif
+        </tr>
+        @endforeach
+        </tbody>
+    </table>
+@endif
+@if($document->secondary_drivers && !$document->is_transport_m1l)
+    <table class="full-width border-box mt-10 mb-10">
+        <thead>
+        <tr>
+            <th class="border-bottom text-left" colspan="3">Conductores Secundarios</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach($document->secondary_drivers as $row)
+        <tr>
+            @if($row['name'])
+                <td>Conductor: {{$row['name']}}</td>
+            @endif
+            @if($row['number'])
+                <td>Documento: {{ $row['number'] }}</td>
+            @endif
+            @if($row['license'])
+                <td>Licencia: {{ $row['license'] }}</td>
+            @endif
+        </tr>
+        @endforeach
+        </tbody>
+    </table>
+@endif
+
 <table class="full-width border-box mt-10 mb-10">
     <thead class="">
     <tr>
