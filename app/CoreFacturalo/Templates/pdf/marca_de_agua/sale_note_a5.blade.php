@@ -117,29 +117,60 @@
                             </td>
                         </td>
                 </tr>
-                @if ($customer->address !== '')
-                <tr>
-                    <td class="font-sm align-top" width="80px">
-                        <strong>Dirección</strong>
-                    </td>
-                    <td class="font-sm align-top" width="8px">:</td>
-                    <td colspan="3">
-                        {{ strtoupper($customer->address) }}
-                        {{ ($customer->district_id !== '-')? ', '.strtoupper($customer->district->description) : '' }}
-                        {{ ($customer->province_id !== '-')? ', '.strtoupper($customer->province->description) : '' }}
-                        {{ ($customer->department_id !== '-')? '- '.strtoupper($customer->department->description) : '' }}
-                    </td>
-                </tr>
+                @php
+                    $addressParts = [];
+
+                    if (!empty($customer->address)) {
+                        $addressParts[] = $customer->address;
+                    }
+                
+                    if (!empty($customer->district_id) && $customer->district_id !== '-' && isset($customer->district) && !empty($customer->district->description)) {
+                        $addressParts[] = $customer->district->description;
+                    }
+                
+                    if (!empty($customer->province_id) && $customer->province_id !== '-' && isset($customer->province) && !empty($customer->province->description)) {
+                        $addressParts[] = $customer->province->description;
+                    }
+                
+                    if (!empty($customer->department_id) && $customer->department_id !== '-' && isset($customer->department) && !empty($customer->department->description)) {
+                        $addressParts[] = $customer->department->description;
+                    }
+                
+                    $fullAddress = implode(', ', $addressParts);
+                @endphp
+
+                @if ($fullAddress)
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>Dirección</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm">
+                            {{ $fullAddress }}
+                        </td>
+                    </tr>
+                @else
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>Dirección</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm text-muted">
+                            No disponible
+                        </td>
+                    </tr>
                 @endif
-                <tr>
-                    <td class="font-sm align-top" width="80px">
-                        <strong>Teléfono:</strong>
-                    </td>
-                    <td class="font-sm align-top" width="8px">:</td>
-                    <td class="font-sm">
-                        {{ $customer->telephone }}
-                    </td>
-                </tr>
+                @if ($customer->telephone)
+                    <tr>
+                        <td class="font-sm align-top" width="80px">
+                            <strong>Teléfono:</strong>
+                        </td>
+                        <td class="font-sm align-top" width="8px">:</td>
+                        <td class="font-sm">
+                            {{ $customer->telephone }}
+                        </td>
+                    </tr>
+                @endif
             </table>
         </td>
         <td width="3%"></td>
@@ -303,9 +334,9 @@ foreach ($document->items as $row) {
              LOTE 
         </th> @endif
         @if($showLoteColumn) <th class="border-top-bottom text-center py-2" class="cell-solid" width="9%"> F. VENC. </th> @endif
-        <th class="border-top-bottom text-center py-2 cell-solid" width="9%">P.UNIT</th>
+        <th class="border-top-bottom text-center py-2 cell-solid col-total">P.UNIT</th>
         <th class="border-top-bottom text-center py-2 cell-solid" width="8%">DTO.</th>
-        <th class="border-top-bottom text-center py-2 cell-solid" width="9%">TOTAL</th>
+        <th class="border-top-bottom text-center py-2 cell-solid col-total">TOTAL</th>
     </tr>
     </thead>
     <tbody>

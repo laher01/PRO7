@@ -216,23 +216,49 @@
                         {{$customer->number}}
                     </td>
                 </tr>
-                <tr>
-                    <td class="font-sm align-top" width="80px">
-                        <strong>Dirección</strong>
-                    </td>
-                    <td class="font-sm align-top" width="8px">:</td>
-                    <td class="font-sm">
-                        @if ($customer->address !== '')
-                            <span style="text-transform: uppercase;">
-                                {{ $customer->address }}
-                                {{ ($customer->district_id !== '-')? ', '.$customer->district->description : '' }}
-                                {{ ($customer->province_id !== '-')? ', '.$customer->province->description : '' }}
-                                {{ ($customer->department_id !== '-')? '- '.$customer->department->description : '' }}
-                            </span>
-                        @endif
-                    </td>
-                </tr>
+                @php
+                    $addressParts = [];
 
+                    if (!empty($customer->address)) {
+                        $addressParts[] = $customer->address;
+                    }
+                
+                    if (!empty($customer->district_id) && $customer->district_id !== '-' && isset($customer->district) && !empty($customer->district->description)) {
+                        $addressParts[] = $customer->district->description;
+                    }
+                
+                    if (!empty($customer->province_id) && $customer->province_id !== '-' && isset($customer->province) && !empty($customer->province->description)) {
+                        $addressParts[] = $customer->province->description;
+                    }
+                
+                    if (!empty($customer->department_id) && $customer->department_id !== '-' && isset($customer->department) && !empty($customer->department->description)) {
+                        $addressParts[] = $customer->department->description;
+                    }
+                
+                    $fullAddress = implode(', ', $addressParts);
+                @endphp
+
+                @if ($fullAddress)
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>Dirección</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm">
+                            {{ $fullAddress }}
+                        </td>
+                    </tr>
+                @else
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>Dirección</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm text-muted">
+                            No disponible
+                        </td>
+                    </tr>
+                @endif
                 @if(!is_null($document_base))
                 <tr>
                     <td class="font-sm font-bold" width="80px">Doc. Afectado</td>

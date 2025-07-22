@@ -215,19 +215,50 @@
                     <td class="font-sm">{{ $document->detraction->percentage}}%</td>
                 </tr>
                 @endif
+                @php
+                    $addressParts = [];
+
+                    if (!empty($customer->address)) {
+                        $addressParts[] = $customer->address;
+                    }
+                
+                    if (!empty($customer->district_id) && $customer->district_id !== '-' && isset($customer->district) && !empty($customer->district->description)) {
+                        $addressParts[] = $customer->district->description;
+                    }
+                
+                    if (!empty($customer->province_id) && $customer->province_id !== '-' && isset($customer->province) && !empty($customer->province->description)) {
+                        $addressParts[] = $customer->province->description;
+                    }
+                
+                    if (!empty($customer->department_id) && $customer->department_id !== '-' && isset($customer->department) && !empty($customer->department->description)) {
+                        $addressParts[] = $customer->department->description;
+                    }
+                
+                    $fullAddress = implode(', ', $addressParts);
+                @endphp
+
+                @if ($fullAddress)
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>DIRECCIÓN</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm">
+                            {{ $fullAddress }}
+                        </td>
+                    </tr>
+                @else
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>DIRECCIÓN</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm text-muted">
+                            No disponible
+                        </td>
+                    </tr>
+                @endif
                 @if ($customer->address !== '')
-                <tr>
-                    <td class="font-sm" width="80px">
-                        <strong>DIRECCIÓN</strong>
-                    </td>
-                    <td class="font-sm" width="8px">:</td>
-                    <td class="font-sm">
-                       {{ $customer->address }}
-                        {{ ($customer->district_id !== '-')? ', '.$customer->district->description : '' }}
-                        {{ ($customer->province_id !== '-')? ', '.$customer->province->description : '' }}
-                        {{ ($customer->department_id !== '-')? '- '.$customer->department->description : '' }}
-                    </td>
-                </tr>
                 @if ($document->detraction)
                 <tr>
                     <td class="font-sm" width="80px">

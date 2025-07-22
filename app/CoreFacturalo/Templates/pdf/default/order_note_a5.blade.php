@@ -99,21 +99,38 @@
             <td width="15%">{{ $document->date_of_due->format('Y-m-d') }}</td>
         @endif
     </tr>
-    @if ($customer->address !== '')
+    @php
+        $addressParts = [];
+
+        if (!empty($customer->address)) {
+            $addressParts[] = $customer->address;
+        }
+
+        if (!empty($customer->district_id) && $customer->district_id !== '-' && isset($customer->district) && !empty($customer->district->description)) {
+            $addressParts[] = $customer->district->description;
+        }
+
+        if (!empty($customer->province_id) && $customer->province_id !== '-' && isset($customer->province) && !empty($customer->province->description)) {
+            $addressParts[] = $customer->province->description;
+        }
+
+        if (!empty($customer->department_id) && $customer->department_id !== '-' && isset($customer->department) && !empty($customer->department->description)) {
+            $addressParts[] = $customer->department->description;
+        }
+
+        $fullAddress = implode(', ', $addressParts);
+    @endphp
+
     <tr>
-        <td class="align-top">Dirección:</td>
+        <td class="align-top">DIRECCIÓN:</td>
         <td>
-            {{ $customer->address }}
-            {{ ($customer->district_id !== '-')? ', '.$customer->district->description : '' }}
-            {{ ($customer->province_id !== '-')? ', '.$customer->province->description : '' }}
-            {{ ($customer->department_id !== '-')? '- '.$customer->department->description : '' }}
+            {{ $fullAddress ?: 'No disponible' }}
         </td>
         @if($document->delivery_date)
             <td width="25%">Fecha de entrega:</td>
             <td width="15%">{{ $document->delivery_date->format('Y-m-d') }}</td>
         @endif
     </tr>
-    @endif
 
     @if ($document->shipping_address)
     <tr>

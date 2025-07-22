@@ -100,17 +100,34 @@
             <td width="15%">{{ $document->date_of_due->format('Y-m-d') }}</td>
         @endif
     </tr>
-    @if ($customer->address !== '')
+    @php
+        $addressParts = [];
+
+        if (!empty($customer->address)) {
+            $addressParts[] = $customer->address;
+        }
+
+        if (!empty($customer->district_id) && $customer->district_id !== '-' && isset($customer->district) && !empty($customer->district->description)) {
+            $addressParts[] = $customer->district->description;
+        }
+
+        if (!empty($customer->province_id) && $customer->province_id !== '-' && isset($customer->province) && !empty($customer->province->description)) {
+            $addressParts[] = $customer->province->description;
+        }
+
+        if (!empty($customer->department_id) && $customer->department_id !== '-' && isset($customer->department) && !empty($customer->department->description)) {
+            $addressParts[] = $customer->department->description;
+        }
+
+        $fullAddress = implode(', ', $addressParts);
+    @endphp
+
     <tr>
         <td class="align-top">Dirección:</td>
-        <td colspan="">
-            {{ $customer->address }}
-            {{ ($customer->district_id !== '-')? ', '.$customer->district->description : '' }}
-            {{ ($customer->province_id !== '-')? ', '.$customer->province->description : '' }}
-            {{ ($customer->department_id !== '-')? '- '.$customer->department->description : '' }}
+        <td>
+            {{ $fullAddress ?: 'No disponible' }}
         </td>
     </tr>
-    @endif
     @if ($customer->telephone)
     <tr>
         <td class="align-top">Teléfono:</td>

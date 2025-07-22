@@ -145,29 +145,60 @@
                             </td>
                         </td>
                 </tr>
-                @if ($customer->address !== '')
-                <tr>
-                    <td class="font-sm align-top" width="80px">
-                        <strong>Dirección</strong>
-                    </td>
-                    <td class="font-sm align-top" width="8px">:</td>
-                    <td colspan="3">
-                        {{ strtoupper($customer->address) }}
-                        {{ ($customer->district_id !== '-')? ', '.strtoupper($customer->district->description) : '' }}
-                        {{ ($customer->province_id !== '-')? ', '.strtoupper($customer->province->description) : '' }}
-                        {{ ($customer->department_id !== '-')? '- '.strtoupper($customer->department->description) : '' }}
-                    </td>
-                </tr>
+                @php
+                    $addressParts = [];
+
+                    if (!empty($customer->address)) {
+                        $addressParts[] = $customer->address;
+                    }
+                
+                    if (!empty($customer->district_id) && $customer->district_id !== '-' && isset($customer->district) && !empty($customer->district->description)) {
+                        $addressParts[] = $customer->district->description;
+                    }
+                
+                    if (!empty($customer->province_id) && $customer->province_id !== '-' && isset($customer->province) && !empty($customer->province->description)) {
+                        $addressParts[] = $customer->province->description;
+                    }
+                
+                    if (!empty($customer->department_id) && $customer->department_id !== '-' && isset($customer->department) && !empty($customer->department->description)) {
+                        $addressParts[] = $customer->department->description;
+                    }
+                
+                    $fullAddress = implode(', ', $addressParts);
+                @endphp
+
+                @if ($fullAddress)
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>Dirección</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm">
+                            {{ $fullAddress }}
+                        </td>
+                    </tr>
+                @else
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>Dirección</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm text-muted">
+                            No disponible
+                        </td>
+                    </tr>
                 @endif
-                <tr>
-                    <td class="font-sm align-top" width="80px">
-                        <strong>Teléfono:</strong>
-                    </td>
-                    <td class="font-sm align-top" width="8px">:</td>
-                    <td class="font-sm">
-                        {{ $customer->telephone }}
-                    </td>
-                </tr>
+                @if ($customer->telephone)
+                    <tr>
+                        <td class="font-sm align-top" width="80px">
+                            <strong>Teléfono</strong>
+                        </td>
+                        <td class="font-sm align-top" width="8px">:</td>
+                        <td class="font-sm">
+                            {{ $customer->telephone }}
+                        </td>
+                    </tr>
+                @endif
             </table>
         </td>
         <td width="3%"></td>
@@ -403,9 +434,9 @@ foreach ($document->items as $row) {
              LOTE 
         </th> @endif
         @if($showLoteColumn) <th class="border-top-bottom text-center py-2" class="cell-solid" width="9%"> F. VENC. </th> @endif
-        <th class="border-top-bottom text-right py-2" class="cell-solid" width="8%">P.UNIT</th>
+        <th class="border-top-bottom text-right py-2 col-total" class="cell-solid">P.UNIT</th>
         <th class="border-top-bottom text-right py-2" class="cell-solid" width="8%">DTO.</th>
-        <th class="border-top-bottom text-right py-2" class="cell-solid" width="8%">TOTAL</th>
+        <th class="border-top-bottom text-right py-2 col-total" class="cell-solid">TOTAL</th>
     </tr>
     </thead>
     <tbody>
@@ -462,18 +493,17 @@ foreach ($document->items as $row) {
                 @endif
 
             </td>
-            @if($show_series_column) <td class="text-center align-top cell-solid-rl">
-                @isset($row->item->lots)
-                    @foreach($row->item->lots as $lot)
-                        @if( isset($lot->has_sale) && $lot->has_sale)
-                            <span style="font-size: 9px">
-                                {{ $lot->series }}
-                                @if(!$loop->last) - @endif
-                            </span>
-                        @endif
-                    @endforeach
-                @endisset
-            </td> @endif
+            @if($show_series_column)
+                <td class="text-center align-top cell-solid-rl">
+                    @if(property_exists($row->item, 'lots'))
+                        @foreach($row->item->lots as $lot)
+                            @if( isset($lot->has_sale) && $lot->has_sale)
+                                <span style="font-size: 9px">{{ $lot->series }}</span><br>
+                            @endif
+                        @endforeach
+                    @endif
+                </td>
+            @endif
             @if($showModelColumn)
                 <td class="text-center align-top cell-solid-rl">{{ $row->item->model ?? '' }}</td>
             @endif

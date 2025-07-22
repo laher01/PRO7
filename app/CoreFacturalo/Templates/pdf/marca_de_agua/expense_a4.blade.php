@@ -132,19 +132,48 @@
                     </td>                    
                 </tr>
                 @endif
-                @if ($supplier->address)
-                <tr>
-                    <td class="font-sm" width="80px">
-                        <strong>Dirección</strong>
-                    </td>
-                    <td class="font-sm" width="8px">:</td>
-                    <td class="font-sm">
-                        {{ $supplier->address }}
-                        {{ ($supplier->district_id !== '-')? ', '.$supplier->district->description : '' }}
-                        {{ ($supplier->province_id !== '-')? ', '.$supplier->province->description : '' }}
-                        {{ ($supplier->department_id !== '-')? '- '.$supplier->department->description : '' }}
-                    </td>
-                </tr>
+                @php
+                    $addressParts = [];
+
+                    if (!empty($customer->address)) {
+                        $addressParts[] = $customer->address;
+                    }
+                
+                    if (!empty($customer->district_id) && $customer->district_id !== '-' && isset($customer->district) && !empty($customer->district->description)) {
+                        $addressParts[] = $customer->district->description;
+                    }
+                
+                    if (!empty($customer->province_id) && $customer->province_id !== '-' && isset($customer->province) && !empty($customer->province->description)) {
+                        $addressParts[] = $customer->province->description;
+                    }
+                
+                    if (!empty($customer->department_id) && $customer->department_id !== '-' && isset($customer->department) && !empty($customer->department->description)) {
+                        $addressParts[] = $customer->department->description;
+                    }
+                
+                    $fullAddress = implode(', ', $addressParts);
+                @endphp
+
+                @if ($fullAddress)
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>Dirección</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm">
+                            {{ $fullAddress }}
+                        </td>
+                    </tr>
+                @else
+                    <tr>
+                        <td class="font-sm" width="80px">
+                            <strong>Dirección</strong>
+                        </td>
+                        <td class="font-sm" width="8px">:</td>
+                        <td class="font-sm text-muted">
+                            No disponible
+                        </td>
+                    </tr>
                 @endif
                 <tr>
                     <td class="font-sm" width="80px">
