@@ -139,6 +139,7 @@
     import SaleOpportunitiesOptions from './partials/options.vue'
     import DataTable from '@components/DataTable.vue'
     import {deletable} from '@mixins/deletable'
+    import axios from 'axios'
 
     export default {
         props:['typeUser','canGenerate'],
@@ -202,11 +203,18 @@
                     this.columns = JSON.parse(savedColumns);
                 }
             },
-            clickDownloadFile(filename) {
-                window.open(
-                    `/${this.resource}/download-file/${filename}`,
-                    "_blank"
-                );
+            async clickDownloadFile(filename) {
+                try {
+                    const response = await axios.head(`/${this.resource}/download-file/${filename}`);
+
+                    if (response.status === 200) {
+                        window.open(`/${this.resource}/download-file/${filename}`, '_blank');
+                    } else {
+                        this.$message.warning('El archivo no está disponible.');
+                    }
+                } catch (error) {
+                    this.$message.warning('El archivo no existe o fue eliminado.');
+                }
             },
             clickDownload(external_id) {
                 window.open(`/${this.resource}/download/${external_id}`, '_blank');

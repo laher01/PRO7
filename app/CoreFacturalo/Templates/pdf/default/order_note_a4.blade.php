@@ -124,7 +124,7 @@
     @endphp
 
     <tr>
-        <td class="align-top">DIRECCIÓN:</td>
+        <td class="align-top">Dirección:</td>
         <td>
             {{ $fullAddress ?: 'No disponible' }}
         </td>
@@ -290,15 +290,19 @@ foreach ($document->items as $row) {
                     @endforeach
                 @endif
             </td>       
-            @if($showSerieColumn) <td class="text-left align-top">
+            @if($showSerieColumn)
+            <td class="text-left align-top">
                 @isset($row->item->lots)
                     @foreach($row->item->lots as $lot)
-                        @if( isset($lot->has_sale) && $lot->has_sale)
-                            <span style="font-size: 9px">{{ $lot->series }}</span><br>
+                        @if(isset($lot->has_sale) && $lot->has_sale)
+                            <span class="badge badge-secondary d-inline-block mb-1" style="font-size: 9px;">
+                                {{ $lot->series }}
+                            </span><br>
                         @endif
                     @endforeach
                 @endisset
-            </td> @endif
+            </td>
+            @endif
             @if($showModelColumn)
                 <td class="text-left">{{ $row->relation_item->model ?? '' }}</td>
             @endif

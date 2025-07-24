@@ -2,42 +2,40 @@
     <div>
         <el-dialog :title="titleDialog" :visible="showDialog" @open="create" width="30%"
                 > 
-            <div class="row">
-                <div class="col-lg-4 col-md-4 col-sm-4 text-center font-weight-bold">
-                    <p>Imprimir A4</p>
-                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light" @click="clickToPrint('a4')">
-                        <i class="fa fa-print"></i>
+            <span>Formatos disponibles para la descarga del documento:</span>
+
+            <div class="row print-buttons-container mt-3">
+                <div class="col text-center font-weight-bold">
+                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light w-100" title="Imprimir A4" @click="clickToPrint('a4')">
+                        A4
                     </button>
                 </div> 
-                <div class="col-lg-4 col-md-4 col-sm-4 text-center font-weight-bold">
-                    <p>Imprimir Ticket</p>
-                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light" @click="clickToPrint('ticket')">
-                        <i class="fa fa-print"></i>
+                <div class="col text-center font-weight-bold">
+                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light w-100" title="Imprimir Ticket" @click="clickToPrint('ticket')">
+                        Ticket
                     </button>
                 </div>
-                <div class="col-lg-4 col-md-4 col-sm-4 text-center font-weight-bold">
-                    <p>Imprimir A5</p>
-                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light" @click="clickToPrint('a5')">
-                        <i class="fa fa-print"></i>
+                <div class="col text-center font-weight-bold">
+                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light w-100" title="Imprimir A5" @click="clickToPrint('a5')">
+                        A5
                     </button>
                 </div> 
             </div> 
             <br>
-            <div class="row">
-                <div class="col-lg-6 col-md-6 col-sm-6 text-center font-weight-bold">
-                    <p>Descargar A4</p>
-                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light" @click="clickDownload('a4')">
-                        <i class="fa fa-download"></i>
+            <div class="row print-buttons-container">
+                <div class="col text-center font-weight-bold">                
+                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light w-100" 
+                            style="white-space: normal;" @click="clickDownload('a4')">
+                        Descargar A4
                     </button>
                 </div> 
-                <div class="col-lg-6 col-md-6 col-sm-6 text-center font-weight-bold">
-                    <p>Descargar Ticket</p>
-                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light" @click="clickDownload('ticket')">
-                        <i class="fa fa-download"></i>
+                <div class="col text-center font-weight-bold">
+                    <button type="button" class="btn btn-lg btn-info waves-effect waves-light w-100" 
+                            style="white-space: normal;" @click="clickDownload('ticket')">
+                        Descargar Ticket
                     </button>
                 </div> 
-            </div>   
-                
+            </div>        
 
             <!-- <span slot="footer" class="dialog-footer row"> -->
             <span slot="footer" class="dialog-footer">
