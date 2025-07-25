@@ -10,8 +10,6 @@
         $direccion_itinerante .= isset($establishment->district->description) ? ', ' . $establishment->district->description : '';
         $direccion_itinerante .= isset($establishment->province->description) ? ', ' . $establishment->province->description : '';
         $direccion_itinerante .= isset($establishment->department->description) ? ', ' . $establishment->department->description : '';
-
-        \Log::info('📍 Dirección itinerante generada: ' . $direccion_itinerante);
     }
     $document_xml_service = new Modules\Document\Services\DocumentXmlService;
 

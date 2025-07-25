@@ -137,6 +137,7 @@ class DocumentTransform
                     'name_product_pdf' => Functions::valueKeyInArray($row, 'nombre_producto_pdf'),
                     'name_product_xml' => Functions::valueKeyInArray($row, 'nombre_producto_xml'),
                     'additional_data' => Functions::valueKeyInArray($row, 'dato_adicional'),
+                    'esFusionado' => Functions::valueKeyInArray($row, 'esFusionado', false),
                 ];
             }
 

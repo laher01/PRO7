@@ -456,113 +456,136 @@
     </tr>
     </thead>
     <tbody>
-    @foreach($document->items as $row)
+    @php
+        $data_json_items = collect($document->data_json->items ?? []);
+        $fusionados = $data_json_items->filter(fn($item) => !empty($item->esFusionado));
+        $hay_fusionados = $fusionados->isNotEmpty();
+        $cantidad_fusionada = $fusionados->reduce(function($carry, $item) {
+            return $carry + (float) ($item->cantidad ?? 0);
+        }, 0);
+
+        $total_fusionado = $fusionados->reduce(function($carry, $item) {
+            return $carry + (float) ($item->total_item ?? 0);
+        }, 0);
+    @endphp
+    @if($hay_fusionados)
         <tr>
-            <td class="text-center desc-9 align-top font-bold">{{ $row->item->internal_id }}</td>
-            <td class="text-center desc-9 align-top font-bold">
-                @if(((int)$row->quantity != $row->quantity))
-                    {{ $row->quantity }}
-                @else
-                    {{ number_format($row->quantity, 0) }}
-                @endif
-            </td>
-            <td class="text-center desc-9 align-top">{{ $row->item->unit_type_id }}</td>
-            <td class="text-left desc-9 align-top font-bold">
-                @if($row->name_product_pdf)
-                    {!!$row->name_product_pdf!!}
-                @else
-                    {!!$row->item->description!!}
-                @endif
-
-                @if($row->total_isc > 0)
-                    <br/>ISC : {{ $row->total_isc }} ({{ $row->percentage_isc }}%)
-                @endif
-
-                @if (!empty($row->item->presentation)) {!!$row->item->presentation->description!!} @endif
-
-                @if($row->total_plastic_bag_taxes > 0)
-                    <br/>ICBPER : {{ $row->total_plastic_bag_taxes }}
-                @endif
-
-                @foreach($row->additional_information as $information)
-                    @if ($information)
-                        <br/>{{ $information }}
+        <td class="text-center desc-9 align-top font-bold">001</td>
+        <td class="text-center">{{ number_format($cantidad_fusionada, 0) }}</td>
+        <td class="text-center desc-9 align-top">NIU</td>
+        <td class="text-left desc-9 align-top font-bold">Por consumo</td>
+        <td class="text-right">{{ number_format($total_fusionado, 2) }}</td>
+        <td class="text-right">{{ number_format($total_fusionado, 2) }}</td>
+    </tr>
+    <tr><td colspan="6" class="border-bottom"></td></tr>
+    @else
+        @foreach($document->items as $row)
+            <tr>
+                <td class="text-center desc-9 align-top font-bold">{{ $row->item->internal_id }}</td>
+                <td class="text-center desc-9 align-top font-bold">
+                    @if(((int)$row->quantity != $row->quantity))
+                        {{ $row->quantity }}
+                    @else
+                        {{ number_format($row->quantity, 0) }}
                     @endif
-                @endforeach
+                </td>
+                <td class="text-center desc-9 align-top">{{ $row->item->unit_type_id }}</td>
+                <td class="text-left desc-9 align-top font-bold">
+                    @if($row->name_product_pdf)
+                        {!!$row->name_product_pdf!!}
+                    @else
+                        {!!$row->item->description!!}
+                    @endif
 
-                @if($row->attributes)
-                    @foreach($row->attributes as $attr)
-                        <br/>{!! $attr->description !!} : {{ $attr->value }}
+                    @if($row->total_isc > 0)
+                        <br/>ISC : {{ $row->total_isc }} ({{ $row->percentage_isc }}%)
+                    @endif
+
+                    @if (!empty($row->item->presentation)) {!!$row->item->presentation->description!!} @endif
+
+                    @if($row->total_plastic_bag_taxes > 0)
+                        <br/>ICBPER : {{ $row->total_plastic_bag_taxes }}
+                    @endif
+
+                    @foreach($row->additional_information as $information)
+                        @if ($information)
+                            <br/>{{ $information }}
+                        @endif
                     @endforeach
-                @endif
-                @if($row->discounts)
-                    @foreach($row->discounts as $dtos)
-                        <br/><small>{{ $dtos->factor * 100 }}% {{$dtos->description }}</small>
-                    @endforeach
-                @endif
 
-                @if($row->charges)
-                    @foreach($row->charges as $charge)
-                        <br/><small>{{ $document->currency_type->symbol}} {{ $charge->amount}}
-                            ({{ $charge->factor * 100 }}%) {{$charge->description }}</small>
-                    @endforeach
-                @endif
-
-                @if($row->item->is_set == 1)
-
-                    <br>
-                    @inject('itemSet', 'App\Services\ItemSetService')
-                    @foreach ($itemSet->getItemsSet($row->item_id) as $item)
-                        {{$item}}<br>
-                    @endforeach
-                    {{-- {{join( "-", $itemSet->getItemsSet($row->item_id) )}} --}}
-                @endif
-
-                @if($row->item->used_points_for_exchange ?? false)
-                    <br>
-                    <small>*** Canjeado por {{$row->item->used_points_for_exchange}} puntos ***</small>
-                @endif
-
-                @if($document->has_prepayment)
-                    <br>
-                    *** Pago Anticipado ***
-                @endif
-                @inject('itemLotGroup', 'App\Services\ItemLotsGroupService')
-                @php
-                    $lot = $itemLotGroup->getLote($row->item->IdLoteSelected);
-                    $date_due = $itemLotGroup->getLotDateOfDue($row->item->IdLoteSelected);
-                @endphp
-                @if($lot)
-                    <small style="display:block; font-weight: normal; font-size: 7px;">
-                        Lote: {{ ltrim($lot, '/') }}  
-                        <br>
-                        FV: 
-                        @if($date_due != '')
-                            {{ ltrim($date_due, '/') }}
-                        @elseif($row->relation_item->date_of_due)
-                            {{ $row->relation_item->date_of_due->format('y-m-d') }}
-                        @endif 
-                        <br>
-                    </small>
-                @endif
-                <small style="display:block; font-weight: normal; font-size: 7px;">
-                    @isset($row->item->lots)
-                        @foreach($row->item->lots as $lot)
-                            @if( isset($lot->has_sale) && $lot->has_sale)
-                                <span> Serie: {{ $lot->series }}</span><br>
-                            @endif
+                    @if($row->attributes)
+                        @foreach($row->attributes as $attr)
+                            <br/>{!! $attr->description !!} : {{ $attr->value }}
                         @endforeach
-                    @endisset
-                </small>
-            </td>
-            <td class="text-right desc-9 align-top">{{ number_format($row->unit_price, 2) }}</td>
-            <td class="text-right desc-9 align-top font-bold">{{ number_format($row->total, 2) }}</td>
-        </tr>
-        <tr>
-            <td colspan="6" class="border-bottom"></td>
-        </tr>
-    @endforeach
+                    @endif
+                    @if($row->discounts)
+                        @foreach($row->discounts as $dtos)
+                            <br/><small>{{ $dtos->factor * 100 }}% {{$dtos->description }}</small>
+                        @endforeach
+                    @endif
 
+                    @if($row->charges)
+                        @foreach($row->charges as $charge)
+                            <br/><small>{{ $document->currency_type->symbol}} {{ $charge->amount}}
+                                ({{ $charge->factor * 100 }}%) {{$charge->description }}</small>
+                        @endforeach
+                    @endif
+
+                    @if($row->item->is_set == 1)
+
+                        <br>
+                        @inject('itemSet', 'App\Services\ItemSetService')
+                        @foreach ($itemSet->getItemsSet($row->item_id) as $item)
+                            {{$item}}<br>
+                        @endforeach
+                        {{-- {{join( "-", $itemSet->getItemsSet($row->item_id) )}} --}}
+                    @endif
+
+                    @if($row->item->used_points_for_exchange ?? false)
+                        <br>
+                        <small>*** Canjeado por {{$row->item->used_points_for_exchange}} puntos ***</small>
+                    @endif
+
+                    @if($document->has_prepayment)
+                        <br>
+                        *** Pago Anticipado ***
+                    @endif
+                    @inject('itemLotGroup', 'App\Services\ItemLotsGroupService')
+                    @php
+                        $lot = $itemLotGroup->getLote($row->item->IdLoteSelected);
+                        $date_due = $itemLotGroup->getLotDateOfDue($row->item->IdLoteSelected);
+                    @endphp
+                    @if($lot)
+                        <small style="display:block; font-weight: normal; font-size: 7px;">
+                            Lote: {{ ltrim($lot, '/') }}  
+                            <br>
+                            FV: 
+                            @if($date_due != '')
+                                {{ ltrim($date_due, '/') }}
+                            @elseif($row->relation_item->date_of_due)
+                                {{ $row->relation_item->date_of_due->format('y-m-d') }}
+                            @endif 
+                            <br>
+                        </small>
+                    @endif
+                    <small style="display:block; font-weight: normal; font-size: 7px;">
+                        @isset($row->item->lots)
+                            @foreach($row->item->lots as $lot)
+                                @if( isset($lot->has_sale) && $lot->has_sale)
+                                    <span> Serie: {{ $lot->series }}</span><br>
+                                @endif
+                            @endforeach
+                        @endisset
+                    </small>
+                </td>
+                <td class="text-right desc-9 align-top">{{ number_format($row->unit_price, 2) }}</td>
+                <td class="text-right desc-9 align-top font-bold">{{ number_format($row->total, 2) }}</td>
+            </tr>
+            <tr>
+                <td colspan="6" class="border-bottom"></td>
+            </tr>
+        @endforeach
+    @endif
     @if ($document->prepayments)
         @foreach($document->prepayments as $p)
             <tr>

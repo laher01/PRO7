@@ -155,13 +155,42 @@
     </tr>
     </thead>
     <tbody>
-    @foreach($document->items as $row)
+    @php
+        $fusionados = $document->items->filter(fn($row) => !empty($row->item->esFusionado));
+        $no_fusionados = $document->items->filter(fn($row) => empty($row->item->esFusionado));
+    @endphp
+    {{-- Mostrar solo un producto fusionado --}}
+    @if($fusionados->count())
+        @php
+            $cantidad_fusionada = $fusionados->sum('quantity');
+            $total_fusionado = $fusionados->sum('total');
+        @endphp
+        <tr>
+            <td class="text-center align-top">001</td>
+            <td class="text-center desc-9 align-top">
+                {{ ((int)$cantidad_fusionada != $cantidad_fusionada) ? $cantidad_fusionada : number_format($cantidad_fusionada, 0) }}
+            </td>
+            <td class="text-center desc-9 align-top">NIU</td>
+            <td class="text-left desc-9 align-top">Por consumo</td>
+            <td class="text-right desc-9 align-top">{{ number_format($total_fusionado, 2) }}</td>
+            <td class="text-right desc-9 align-top">{{ number_format($total_fusionado, 2) }}</td>
+        </tr>
+        <tr><td colspan="6" class="border-bottom"></td></tr>
+    @endif
+    {{-- Mostrar productos no fusionados --}}
+    @foreach($no_fusionados as $row)
         @inject('items', 'App\Models\Tenant\Item')
         @php
             $internal_id = isset($row->item->internal_id) ? $row->item->internal_id : $items->find($row->item_id)->internal_id;
         @endphp
         <tr>
-            <td class="text-center align-top">{{ $internal_id }}</td>
+            <td class="text-center align-top">
+                @if(!empty($row->item->esFusionado))
+                    001
+                @else
+                    {{ $internal_id }}
+                @endif
+            </td>
             <td class="text-center desc-9 align-top">
                 @if(((int)$row->quantity != $row->quantity))
                     {{ $row->quantity }}
@@ -169,10 +198,17 @@
                     {{ number_format($row->quantity, 0) }}
                 @endif
             </td>
-            <td class="text-center desc-9 align-top">{{ $row->item->unit_type_id }}</td>
+            <td class="text-center desc-9 align-top">
+                @if(!empty($row->item->esFusionado))
+                    NIU
+                @else
+                    {{ $row->item->unit_type_id }}
+                @endif
+            </td>
             <td class="text-left desc-9 align-top">
-
-                @if($row->name_product_pdf)
+                @if(!empty($row->item->esFusionado))
+                    Por consumo
+                @elseif($row->name_product_pdf)
                     {!!$row->name_product_pdf!!}
                 @else
                     {!!$row->item->description!!}
