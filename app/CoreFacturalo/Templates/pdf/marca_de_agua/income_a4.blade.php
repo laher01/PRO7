@@ -18,10 +18,19 @@
 @endphp
 
 @if($logo)
-    <div class="item_watermark" style="position: absolute; text-align: center; top: 42%; left: 0; right: 0;">
-        <img style="opacity: 0.1; max-width: 100%; width: auto; height: auto; max-height: 250px;"
-             src="data:{{ mime_content_type(public_path($logo)) }};base64,{{ base64_encode(file_get_contents(public_path($logo))) }}"
-             alt="{{ $company->name }}">
+    <div class="item_watermark" style="
+        position: absolute;
+        top: 35%;
+        left: 10%;
+        width: 80%;
+        height: 300px;
+        text-align: center;
+    ">
+        <img
+            src="data:{{ mime_content_type(public_path($logo)) }};base64,{{ base64_encode(file_get_contents(public_path($logo))) }}"
+            alt="{{ $company->name }}"
+            style="width: 100%; height: auto; object-fit: contain; opacity: 0.1;"
+        >
     </div>
 @endif
 <table class="full-width">
