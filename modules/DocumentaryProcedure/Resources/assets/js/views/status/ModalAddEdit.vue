@@ -3,6 +3,8 @@
         v-if="OfficeNotNull"
         :title="title"
         :visible="visible"
+        :close-on-click-modal="false" 
+        :close-on-press-escape="false"
         @close="onClose"
         @open="onCreate"
     >

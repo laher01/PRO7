@@ -3,9 +3,10 @@
                :title="titleDialog"
                :visible="showDialog"
                :append-to-body="true"
-               @close="close"
                @open="create"
-               @opened="opened">
+               @opened="opened"
+               :close-on-press-escape="false" 
+               @close="handleCloseDialog">
         <form autocomplete="off"
               @submit.prevent="submit">
             <div class="form-body">
@@ -723,7 +724,7 @@
                 </el-tabs>
             </div>
             <div class="form-actions text-right mt-4">
-                <el-button class="second-buton" @click.prevent="close()">Cancelar</el-button>
+                <el-button class="second-buton" @click.prevent="handleCloseDialog()">Cancelar</el-button>
                 <el-button :loading="loading_submit"
                            native-type="submit"
                            type="primary">Guardar
@@ -834,7 +835,28 @@ export default {
         }
     },
     methods: {
+        handleCloseDialog() {
+          if (this.hasUnsavedChanges()) {
+            this.$confirm('¿Estás seguro de cerrar el formulario? Se perderán los datos no guardados.', 'Confirmar', {
+              confirmButtonText: 'Cerrar sin guardar',
+              cancelButtonText: 'Cancelar',
+              type: 'warning'
+            }).then(() => {
+              this.forceCloseDialog()
+            }).catch(() => {
 
+            });
+          } else {
+            this.forceCloseDialog()
+          }
+        },
+        forceCloseDialog() {
+          this.initForm()
+          this.$emit('update:showDialog', false)
+        },
+        hasUnsavedChanges() {
+            return JSON.stringify(this.form) !== this.originalForm
+        },
         customFilterMethod(node, keyword) {
             return node.label.toLowerCase().includes(keyword.toLowerCase());
         },
@@ -879,6 +901,7 @@ export default {
 
             }
             this.updateEmail()
+            this.originalForm = JSON.stringify(this.form)
 
         },
         async opened() {

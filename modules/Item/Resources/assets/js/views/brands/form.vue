@@ -1,5 +1,5 @@
 <template>
-    <el-dialog :title="titleDialog" :visible="showDialog" @close="close" @open="create">
+    <el-dialog :title="titleDialog" :visible="showDialog" :close-on-click-modal="false" :close-on-press-escape="false" @close="handleCloseDialog" @open="create">
         <form autocomplete="off" @submit.prevent="submit">
             <div class="form-body">
                 <div class="row">
@@ -13,7 +13,7 @@
                 </div> 
             </div>
             <div class="form-actions text-right pt-2">
-                <el-button class="second-buton" @click.prevent="close()">Cancelar</el-button>
+                <el-button class="second-buton" @click.prevent="handleCloseDialog()">Cancelar</el-button>
                 <el-button type="primary" native-type="submit" :loading="loading_submit">Guardar</el-button>
             </div>
         </form>
@@ -38,6 +38,28 @@
             this.initForm() 
         },
         methods: {
+            handleCloseDialog() {
+              if (this.hasUnsavedChanges()) {
+                this.$confirm('¿Estás seguro de cerrar el formulario? Se perderán los datos no guardados.', 'Confirmar', {
+                  confirmButtonText: 'Cerrar sin guardar',
+                  cancelButtonText: 'Cancelar',
+                  type: 'warning'
+                }).then(() => {
+                  this.forceCloseDialog()
+                }).catch(() => {
+
+                });
+              } else {
+                this.forceCloseDialog()
+              }
+            },
+            forceCloseDialog() {
+              this.initForm()
+              this.$emit('update:showDialog', false)
+            },
+            hasUnsavedChanges() {
+                return JSON.stringify(this.form) !== this.originalForm
+            },
             initForm() { 
                 this.errors = {} 
 
@@ -45,6 +67,7 @@
                     id: null,
                     name: null, 
                 }
+                this.originalForm = JSON.stringify(this.form)
             },
             create() {
 

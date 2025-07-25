@@ -1,5 +1,5 @@
 <template>
-    <el-dialog :title="titleDialog" width="70%" :visible="showDialog" @close="close" @open="create">
+    <el-dialog :title="titleDialog" width="70%" :visible="showDialog" :close-on-click-modal="false" :close-on-press-escape="false" @close="close" @open="create">
         <form autocomplete="off" @submit.prevent="submit">
             <div class="form-body">
                 <div class="row">

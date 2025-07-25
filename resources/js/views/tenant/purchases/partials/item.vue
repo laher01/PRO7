@@ -1,7 +1,9 @@
 <template>
     <el-dialog :title="titleDialog"
                :visible="showDialog"
-               @close="close">
+               :close-on-click-modal="false"
+               :close-on-press-escape="false"
+                @close="handleCloseDialog">
         <Keypress
             :key-code="112"
             key-event="keyup"
@@ -562,7 +564,7 @@
                 </div>
             </div>
             <div class="form-actions text-right pt-2">
-                <el-button class="second-buton" @click.prevent="close()">Cerrar</el-button>
+                <el-button class="second-buton" @click.prevent="handleCloseDialog()">Cerrar</el-button>
                 <el-button v-if="form.item_id"
                            native-type="submit"
                            type="primary">Agregar
@@ -747,6 +749,28 @@ export default {
             'loadHasGlobalIgv',
             'clearExtraInfoItem',
         ]),
+        handleCloseDialog() {
+          if (this.hasUnsavedChanges()) {
+            this.$confirm('¿Estás seguro de cerrar el formulario? Se perderán los datos no guardados.', 'Confirmar', {
+              confirmButtonText: 'Cerrar sin guardar',
+              cancelButtonText: 'Cancelar',
+              type: 'warning'
+            }).then(() => {
+              this.forceCloseDialog()
+            }).catch(() => {
+
+            });
+          } else {
+            this.forceCloseDialog()
+          }
+        },
+        forceCloseDialog() {
+          this.initForm()
+          this.$emit('update:showDialog', false)
+        },
+        hasUnsavedChanges() {
+          return this.form.item_id !== null || this.form.quantity !== 1 || this.form.unit_price > 0
+        },
         ItemSlotTooltipView(item) {
             return ItemSlotTooltip(item);
         },
@@ -927,10 +951,6 @@ export default {
             let attribute_type_id = this.form.attributes[index].attribute_type_id
             let attribute_type = _.find(this.attribute_types, {id: attribute_type_id})
             this.form.attributes[index].description = attribute_type.description
-        },
-        close() {
-            this.initForm()
-            this.$emit('update:showDialog', false)
         },
         selectedPrice(row) {
             this.form.item_unit_type_id = row.id

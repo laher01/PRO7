@@ -1,5 +1,5 @@
 <template>
-    <el-dialog :title="titleDialog" :visible="showDialog"   @close="close">
+    <el-dialog :title="titleDialog" :visible="showDialog" :close-on-click-modal="false" :close-on-press-escape="false" @close="handleCloseDialog">
         <form autocomplete="off" @submit.prevent="clickAddItem">
             <div class="form-body">
                 <div class="row">
@@ -26,7 +26,7 @@
                 </div>
             </div>
             <div class="form-actions text-right mt-4">
-                <el-button class="second-buton" @click.prevent="close()">Cerrar</el-button>
+                <el-button class="second-buton" @click.prevent="handleCloseDialog()">Cerrar</el-button>
                 <el-button type="primary" native-type="submit">Agregar</el-button>
             </div>
         </form>
@@ -49,6 +49,28 @@
             this.initForm()
         },
         methods: {
+            handleCloseDialog() {
+              if (this.hasUnsavedChanges()) {
+                this.$confirm('¿Estás seguro de cerrar el formulario? Se perderán los datos no guardados.', 'Confirmar', {
+                  confirmButtonText: 'Cerrar sin guardar',
+                  cancelButtonText: 'Cancelar',
+                  type: 'warning'
+                }).then(() => {
+                  this.forceCloseDialog()
+                }).catch(() => {
+
+                });
+              } else {
+                this.forceCloseDialog()
+              }
+            },
+            forceCloseDialog() {
+              this.initForm()
+              this.$emit('update:showDialog', false)
+            },
+            hasUnsavedChanges() {
+                return JSON.stringify(this.form) !== this.originalForm
+            },
             initForm() {
                 this.errors = {}
                 this.form = {
@@ -57,6 +79,7 @@
                     total_original: null,
                     currency_type_id : null
                 }
+                this.originalForm = JSON.stringify(this.form)
             },
             close() {
                 this.initForm()

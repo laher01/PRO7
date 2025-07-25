@@ -1,5 +1,5 @@
 <template>
-    <el-dialog :title="titleDialog" :visible="showDialog" @open="create" @close="close">
+    <el-dialog :title="titleDialog" :visible="showDialog" @open="create" :close-on-click-modal="false" :close-on-press-escape="false" @close="handleCloseDialog">
         <form autocomplete="off" @submit.prevent="clickAddItem">
             <div class="form-body">
                 <div class="row">
@@ -155,7 +155,7 @@
                 </div>
             </div>
             <div class="form-actions text-right pt-2">
-                <el-button class="second-buton" @click.prevent="close()">Cerrar</el-button>
+                <el-button class="second-buton" @click.prevent="handleCloseDialog()">Cerrar</el-button>
                 <el-button type="primary" native-type="submit">Agregar</el-button>
             </div>
         </form>
@@ -214,6 +214,35 @@
             })
         },
         methods: {
+            handleCloseDialog() {
+              if (this.hasUnsavedChanges()) {
+                this.$confirm('¿Estás seguro de cerrar el formulario? Se perderán los datos no guardados.', 'Confirmar', {
+                  confirmButtonText: 'Cerrar sin guardar',
+                  cancelButtonText: 'Cancelar',
+                  type: 'warning'
+                }).then(() => {
+                  this.forceCloseDialog()
+                }).catch(() => {
+                
+                });
+              } else {
+                this.forceCloseDialog()
+              }
+            },
+            forceCloseDialog() {
+              this.initForm()
+              this.$emit('update:showDialog', false)
+            },
+            hasUnsavedChanges() {
+                return (
+                  this.form.fixed_asset_item_id !== null ||
+                  (this.form.quantity && this.form.quantity !== 1) ||
+                  (this.form.unit_price && parseFloat(this.form.unit_price) > 0) ||
+                  (Array.isArray(this.form.discounts) && this.form.discounts.length > 0) ||
+                  (Array.isArray(this.form.charges) && this.form.charges.length > 0) ||
+                  (Array.isArray(this.form.attributes) && this.form.attributes.length > 0)
+                );
+            },
             initForm() {
                 this.errors = {}
                 this.form = {
@@ -289,10 +318,6 @@
                 let attribute_type_id = this.form.attributes[index].attribute_type_id
                 let attribute_type = _.find(this.attribute_types, {id: attribute_type_id})
                 this.form.attributes[index].description = attribute_type.description
-            },
-            close() {
-                this.initForm()
-                this.$emit('update:showDialog', false)
             },
             changeItem() {
                 this.form.item = _.find(this.items, {'id': this.form.fixed_asset_item_id})

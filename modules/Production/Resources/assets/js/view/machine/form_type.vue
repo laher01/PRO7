@@ -63,7 +63,7 @@
                     <div class="form-actions text-right mt-4">
                         <el-button
                             class="second-buton btn btn-default second-buton-default"
-                            @click.prevent="close()">
+                            @click.prevent="onClose()">
                             Cancelar
                         </el-button>
                         <el-button
